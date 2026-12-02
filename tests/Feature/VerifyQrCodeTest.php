@@ -8,6 +8,8 @@ use App\Models\Product;
 use App\Models\QrCode;
 use App\Models\ScanLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
@@ -74,6 +76,20 @@ class VerifyQrCodeTest extends TestCase
 
     public function test_signed_location_request_updates_the_exact_scan(): void
     {
+        RateLimiter::clear('scan-reverse-geocoding');
+        Http::fake([
+            '*' => Http::response([
+                'display_name' => 'Osu, Accra Metropolitan District, Greater Accra Region, Ghana',
+                'address' => [
+                    'suburb' => 'Osu',
+                    'city' => 'Accra',
+                    'county' => 'Accra Metropolitan District',
+                    'state' => 'Greater Accra Region',
+                    'country' => 'Ghana',
+                ],
+            ]),
+        ]);
+
         $scanLog = ScanLog::query()->create([
             'token_scanned' => 'location-token',
             'status_result' => 'genuine',
@@ -101,7 +117,17 @@ class VerifyQrCodeTest extends TestCase
         $this->assertSame('12.40', $scanLog->location_accuracy);
         $this->assertSame('granted', $scanLog->location_status);
         $this->assertSame('browser_geolocation', $scanLog->metadata['geo_source']);
+        $this->assertSame('nominatim_openstreetmap', $scanLog->metadata['address_source']);
+        $this->assertSame('Ghana', $scanLog->country);
+        $this->assertSame('Greater Accra Region', $scanLog->region);
+        $this->assertSame('Accra Metropolitan District', $scanLog->district);
+        $this->assertSame('Accra', $scanLog->city);
+        $this->assertSame('Osu, Accra Metropolitan District, Greater Accra Region, Ghana', $scanLog->formatted_address);
         $this->assertNotNull($scanLog->location_captured_at);
+
+        Http::assertSent(fn ($request): bool => $request['lat'] === 5.603717
+            && $request['lon'] === -0.186964
+            && $request['addressdetails'] === 1);
     }
 
     public function test_location_request_requires_a_valid_signature(): void

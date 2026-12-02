@@ -191,6 +191,14 @@
                                     <div class="activity-meta-row"><span>Browser</span><strong>{{ $scan->browser ?? 'Unknown browser' }}</strong></div>
                                     <div class="activity-meta-row"><span>IP address</span><strong>{{ $scan->ip_address ?? 'Unknown' }}</strong></div>
                                     <div class="activity-meta-row"><span>Location</span><strong>@if($scan->mapsUrl())<a href="{{ $scan->mapsUrl() }}" target="_blank" rel="noopener noreferrer">{{ $scan->locationLabel() }}</a>@else{{ $scan->locationLabel() }}@endif</strong></div>
+                                    <div class="activity-meta-row"><span>Country</span><strong>{{ $scan->country ?? 'Not resolved' }}</strong></div>
+                                    <div class="activity-meta-row"><span>Region / State</span><strong>{{ $scan->region ?? 'Not resolved' }}</strong></div>
+                                    <div class="activity-meta-row"><span>District</span><strong>{{ $scan->district ?? 'Not resolved' }}</strong></div>
+                                    <div class="activity-meta-row"><span>City / Town</span><strong>{{ $scan->city ?? 'Not resolved' }}</strong></div>
+                                    <div class="activity-meta-row"><span>Coordinates</span><strong>{{ $scan->latitude !== null && $scan->longitude !== null ? $scan->latitude.', '.$scan->longitude : 'Not captured' }}</strong></div>
+                                    @if ($scan->formatted_address)
+                                        <div class="activity-meta-row"><span>Nearest address</span><strong>{{ $scan->formatted_address }}</strong></div>
+                                    @endif
                                     <div class="activity-meta-row"><span>GPS accuracy</span><strong>{{ $scan->location_accuracy !== null ? number_format((float) $scan->location_accuracy).' m' : 'Not captured' }}</strong></div>
                                     <div class="activity-meta-row"><span>Location permission</span><strong>{{ Str::headline($scan->location_status ?? 'not requested') }}</strong></div>
                                     @if (! empty($scan->metadata['browser_location_error']))
@@ -200,6 +208,9 @@
                                     <div class="activity-meta-row"><span>Same IP repeats</span><strong>{{ number_format($scan->metadata['same_ip_scan_count'] ?? 0) }}</strong></div>
                                     <div class="activity-meta-row"><span>Same device hints</span><strong>{{ number_format($scan->metadata['same_fingerprint_scan_count'] ?? 0) }}</strong></div>
                                     <div class="activity-meta-row"><span>Geo source</span><strong>{{ Str::headline($scan->metadata['geo_source'] ?? 'unavailable') }}</strong></div>
+                                    @if (($scan->metadata['address_source'] ?? null) === 'nominatim_openstreetmap')
+                                        <div class="company-sub-name" style="margin-top:8px">Address data © OpenStreetMap contributors</div>
+                                    @endif
                                     <div class="activity-meta-row"><span>Previous scan</span><strong>{{ ! empty($scan->metadata['previous_scan_at']) ? \Carbon\Carbon::parse($scan->metadata['previous_scan_at'])->diffForHumans() : 'None recorded' }}</strong></div>
                                 </div>
                                 @if ($riskFlags->isNotEmpty())

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\QrCode;
 use App\Models\ScanLog;
 use App\Services\ScanLogger;
+use App\Services\ScanReverseGeocoder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
@@ -45,7 +46,7 @@ class VerifyController extends Controller
         ]);
     }
 
-    public function location(Request $request, ScanLog $scanLog): JsonResponse
+    public function location(Request $request, ScanLog $scanLog, ScanReverseGeocoder $reverseGeocoder): JsonResponse
     {
         $data = $request->validate([
             'status' => ['required', 'string', 'in:granted,denied,unavailable,timeout,error'],
@@ -67,12 +68,25 @@ class VerifyController extends Controller
             $metadata['geo_source'] = 'browser_geolocation';
         }
 
+        $resolvedAddress = $granted
+            ? $reverseGeocoder->resolve((float) $data['latitude'], (float) $data['longitude'])
+            : null;
+
+        if ($resolvedAddress) {
+            $metadata['address_source'] = $resolvedAddress['source'];
+        }
+
         $scanLog->update([
             'latitude' => $granted ? $data['latitude'] : null,
             'longitude' => $granted ? $data['longitude'] : null,
             'location_accuracy' => $granted ? ($data['accuracy'] ?? null) : null,
             'location_status' => $data['status'],
             'location_captured_at' => $granted ? now() : null,
+            'country' => $resolvedAddress['country'] ?? $scanLog->country,
+            'region' => $resolvedAddress['region'] ?? null,
+            'district' => $resolvedAddress['district'] ?? null,
+            'city' => $resolvedAddress['city'] ?? $scanLog->city,
+            'formatted_address' => $resolvedAddress['formatted_address'] ?? null,
             'metadata' => $metadata,
         ]);
 

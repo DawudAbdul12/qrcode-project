@@ -20,6 +20,9 @@ class ScanLog extends Model
         'user_agent',
         'country',
         'city',
+        'region',
+        'district',
+        'formatted_address',
         'latitude',
         'longitude',
         'location_accuracy',
@@ -44,7 +47,10 @@ class ScanLog extends Model
 
     public function locationLabel(): string
     {
-        $place = collect([$this->city, $this->country])->filter()->implode(', ');
+        $place = collect([$this->city, $this->district, $this->region, $this->country])
+            ->filter()
+            ->unique()
+            ->implode(', ');
 
         if ($this->latitude !== null && $this->longitude !== null) {
             $coordinates = number_format((float) $this->latitude, 5).', '.number_format((float) $this->longitude, 5);

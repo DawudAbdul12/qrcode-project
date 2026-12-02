@@ -39,4 +39,10 @@ return [
         'ussd_user_id' => env('NALO_USSD_USER_ID'),
     ],
 
+    'reverse_geocoding' => [
+        'enabled' => env('REVERSE_GEOCODING_ENABLED', true),
+        'url' => env('REVERSE_GEOCODING_URL', 'https://nominatim.openstreetmap.org/reverse'),
+        'user_agent' => env('REVERSE_GEOCODING_USER_AGENT', env('APP_NAME', 'Laravel').'/1.0 ('.env('APP_URL', 'http://localhost').')'),
+    ],
+
 ];
