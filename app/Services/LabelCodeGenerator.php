@@ -77,7 +77,7 @@ class LabelCodeGenerator
     private function uniqueCode(string $prefix, Collection $pendingCodes): string
     {
         do {
-            $code = $prefix.$this->randomBlock(4).$this->randomBlock(4);
+            $code = $prefix.$this->randomBlock(6);
         } while ($pendingCodes->contains($code) || LabelCode::query()->where('code', $code)->exists());
 
         return $code;

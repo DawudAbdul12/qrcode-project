@@ -38,7 +38,7 @@
 
             <div class="company-page-layout analytics-layout">
                 <div>
-                    <div class="admin-card">
+                    <div class="admin-card analytics-controls-card">
                         <div class="admin-card-header" style="margin-bottom:0">
                             <div>
                                 <div class="admin-card-title">Analytics Controls</div>
@@ -153,22 +153,22 @@
                     </div>
 
                     <div class="company-detail-grid">
-                        <div class="company-detail-card">
+                        <div class="company-detail-card analytics-kpi analytics-kpi-scans">
                             <div class="company-detail-label">Total Scans</div>
                             <div class="company-detail-value">{{ number_format($analyticsReport['total']) }}</div>
                             <div style="margin-top:8px"><span class="delta-pill {{ $analyticsReport['total_delta'] < 0 ? 'down' : '' }}">{{ $analyticsReport['total_delta'] >= 0 ? '+' : '' }}{{ $analyticsReport['total_delta'] }}%</span></div>
                         </div>
-                        <div class="company-detail-card">
+                        <div class="company-detail-card analytics-kpi analytics-kpi-genuine">
                             <div class="company-detail-label">Genuine Rate</div>
                             <div class="company-detail-value">{{ $analyticsReport['genuine_rate'] }}%</div>
                             <div class="company-sub-name">{{ number_format($analyticsReport['genuine']) }} genuine scans</div>
                         </div>
-                        <div class="company-detail-card">
+                        <div class="company-detail-card analytics-kpi analytics-kpi-flagged">
                             <div class="company-detail-label">Flagged Rate</div>
                             <div class="company-detail-value">{{ $analyticsReport['flagged_rate'] }}%</div>
                             <div class="company-sub-name">{{ number_format($analyticsReport['flagged']) }} flagged scans</div>
                         </div>
-                        <div class="company-detail-card">
+                        <div class="company-detail-card analytics-kpi analytics-kpi-tokens">
                             <div class="company-detail-label">Unique Tokens</div>
                             <div class="company-detail-value">{{ number_format($analyticsReport['unique_tokens']) }}</div>
                             <div class="company-sub-name">{{ number_format($analyticsReport['repeat_scans']) }} repeat scans</div>

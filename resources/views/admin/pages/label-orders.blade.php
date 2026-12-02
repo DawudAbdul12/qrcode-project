@@ -203,28 +203,27 @@
                     <div class="drawer-body">
                         <form class="drawer-user-form active" id="order-form-create" method="POST" action="{{ route('label-orders.store') }}" data-form-title="Create Label Order" data-form-subtitle="Create a print job for hologram or tamper-proof labels.">
                             @csrf
-                            <label class="form-label">Company</label>
-                            <input type="hidden" name="company_id" value="{{ $companies->first()?->id }}" data-company-value required>
+                            <label class="form-label">Company <span class="required-mark" aria-hidden="true">*</span></label>
+                            <input type="hidden" name="company_id" value="" data-company-value required>
                             <div class="smart-select" data-smart-company>
-                                <button class="smart-select-trigger" type="button" data-smart-toggle><span data-smart-label>{{ $companies->first()?->name ?? 'Select company' }}</span></button>
+                                <button class="smart-select-trigger" type="button" data-smart-toggle><span data-smart-label>Select company</span></button>
                                 <div class="smart-select-menu">
                                     <input class="smart-select-search" type="search" placeholder="Search companies" data-smart-search>
                                     <div class="smart-select-options">
                                         @foreach ($companies as $item)
-                                            <button class="smart-option {{ $loop->first ? 'active' : '' }}" type="button" data-smart-option data-value="{{ $item->id }}" data-search="{{ Str::lower($item->name) }}">{{ $item->name }}</button>
+                                            <button class="smart-option" type="button" data-smart-option data-value="{{ $item->id }}" data-search="{{ Str::lower($item->name) }}">{{ $item->name }}</button>
                                         @endforeach
                                     </div>
                                     <div class="smart-empty" data-smart-empty>No companies found.</div>
                                 </div>
                             </div>
-                            <label class="form-label">Batch</label>
-                            <input type="hidden" name="batch_id" value="" data-batch-value>
+                            <label class="form-label">Batch <span class="required-mark" aria-hidden="true">*</span></label>
+                            <input type="hidden" name="batch_id" value="" data-batch-value required>
                             <div class="smart-select" data-smart-batch>
-                                <button class="smart-select-trigger" type="button" data-smart-toggle><span data-smart-label>General order</span></button>
+                                <button class="smart-select-trigger" type="button" data-smart-toggle><span data-smart-label>Select company first</span></button>
                                 <div class="smart-select-menu">
                                     <input class="smart-select-search" type="search" placeholder="Search batches" data-smart-search>
                                     <div class="smart-select-options">
-                                        <button class="smart-option active" type="button" data-smart-option data-value="" data-company-id="all" data-search="general order">General order</button>
                                         @foreach ($batches as $batch)
                                             <button class="smart-option" type="button" data-smart-option data-value="{{ $batch->id }}" data-company-id="{{ $batch->product?->company_id }}" data-search="{{ Str::lower($batch->batch_number.' '.($batch->product?->name ?? '')) }}">{{ $batch->batch_number }} · {{ $batch->product?->name }}</button>
                                         @endforeach
@@ -234,8 +233,9 @@
                             </div>
                             <div class="form-row-2">
                                 <div>
-                                    <label class="form-label">Label Type</label>
+                                    <label class="form-label">Label Type <span class="required-mark" aria-hidden="true">*</span></label>
                                     <select class="font-select" name="label_type" required data-label-type-select>
+                                        <option value="" selected disabled>Select label type</option>
                                         <option value="hologram">Hologram</option>
                                         <option value="tamper-proof">Tamper-proof</option>
                                         <option value="security seal">Security seal</option>
@@ -247,15 +247,16 @@
                                     <input class="input-field" name="label_size" placeholder="30mm x 30mm">
                                 </div>
                             </div>
-                            <label class="form-label">Print Quantity</label>
-                            <input class="input-field" type="number" min="1" name="print_quantity" value="1000" required>
+                            <label class="form-label">Print Quantity <span class="required-mark" aria-hidden="true">*</span></label>
+                            <input class="input-field" type="number" min="1" name="print_quantity" value="" placeholder="Enter print quantity" required>
                             <div class="company-sub-name" style="margin:-8px 0 12px">The system creates one unique USSD code for every printed label.</div>
                             <label class="form-label">Printer Vendor</label>
                             <input class="input-field" name="printer_vendor" placeholder="SecurePrint Ghana">
                             <div class="form-row-2">
                                 <div>
-                                    <label class="form-label">Status</label>
+                                    <label class="form-label">Status <span class="required-mark" aria-hidden="true">*</span></label>
                                     <select class="font-select" name="status" required>
+                                        <option value="" selected disabled>Select status</option>
                                         <option value="pending">Pending</option>
                                         <option value="approved">Approved</option>
                                         <option value="printed">Printed</option>
@@ -279,7 +280,7 @@
                             <form class="drawer-user-form" id="order-form-edit-{{ $order->id }}" method="POST" action="{{ route('label-orders.update', $order) }}" data-form-title="Edit Label Order" data-form-subtitle="Update print details for {{ $order->company?->name ?? 'this order' }}.">
                                 @csrf
                                 @method('PUT')
-                                <label class="form-label">Company</label>
+                                <label class="form-label">Company <span class="required-mark" aria-hidden="true">*</span></label>
                                 <input type="hidden" name="company_id" value="{{ $order->company_id }}" data-company-value required>
                                 <div class="smart-select" data-smart-company>
                                     <button class="smart-select-trigger" type="button" data-smart-toggle><span data-smart-label>{{ $order->company?->name ?? 'Select company' }}</span></button>
@@ -293,14 +294,13 @@
                                         <div class="smart-empty" data-smart-empty>No companies found.</div>
                                     </div>
                                 </div>
-                                <label class="form-label">Batch</label>
-                                <input type="hidden" name="batch_id" value="{{ $order->batch_id }}" data-batch-value>
+                                <label class="form-label">Batch <span class="required-mark" aria-hidden="true">*</span></label>
+                                <input type="hidden" name="batch_id" value="{{ $order->batch_id }}" data-batch-value required>
                                 <div class="smart-select" data-smart-batch>
-                                    <button class="smart-select-trigger" type="button" data-smart-toggle><span data-smart-label>{{ $order->batch ? $order->batch->batch_number.' · '.$order->batch?->product?->name : 'General order' }}</span></button>
+                                    <button class="smart-select-trigger" type="button" data-smart-toggle><span data-smart-label>{{ $order->batch ? $order->batch->batch_number.' · '.$order->batch?->product?->name : 'Select batch' }}</span></button>
                                     <div class="smart-select-menu">
                                         <input class="smart-select-search" type="search" placeholder="Search batches" data-smart-search>
                                         <div class="smart-select-options">
-                                            <button class="smart-option {{ blank($order->batch_id) ? 'active' : '' }}" type="button" data-smart-option data-value="" data-company-id="all" data-search="general order">General order</button>
                                             @foreach ($batches as $batch)
                                                 <button class="smart-option {{ $order->batch_id === $batch->id ? 'active' : '' }}" type="button" data-smart-option data-value="{{ $batch->id }}" data-company-id="{{ $batch->product?->company_id }}" data-search="{{ Str::lower($batch->batch_number.' '.($batch->product?->name ?? '')) }}">{{ $batch->batch_number }} · {{ $batch->product?->name }}</button>
                                             @endforeach
@@ -310,7 +310,7 @@
                                 </div>
                                 <div class="form-row-2">
                                     <div>
-                                        <label class="form-label">Label Type</label>
+                                        <label class="form-label">Label Type <span class="required-mark" aria-hidden="true">*</span></label>
                                         <select class="font-select" name="label_type" required data-label-type-select>
                                             @foreach (['hologram', 'tamper-proof', 'security seal', 'combo'] as $type)
                                                 <option value="{{ $type }}" @selected($order->label_type === $type)>{{ ucfirst($type) }}</option>
@@ -322,7 +322,7 @@
                                         <input class="input-field" name="label_size" value="{{ $order->label_size }}">
                                     </div>
                                 </div>
-                                <label class="form-label">Print Quantity</label>
+                                <label class="form-label">Print Quantity <span class="required-mark" aria-hidden="true">*</span></label>
                                 <input class="input-field" type="number" min="1" name="print_quantity" value="{{ $order->print_quantity }}" required>
                                 <div class="company-sub-name" style="margin:-8px 0 12px">
                                     Saving will sync this order to {{ number_format($order->print_quantity) }} generated USSD codes. Quantity changes add codes or remove unused extras.
@@ -331,7 +331,7 @@
                                 <input class="input-field" name="printer_vendor" value="{{ $order->printer_vendor }}">
                                 <div class="form-row-2">
                                     <div>
-                                        <label class="form-label">Status</label>
+                                        <label class="form-label">Status <span class="required-mark" aria-hidden="true">*</span></label>
                                         <select class="font-select" name="status" required>
                                             @foreach (['pending', 'approved', 'printed', 'shipped', 'delivered', 'cancelled'] as $status)
                                                 <option value="{{ $status }}" @selected($order->status === $status)>{{ ucfirst($status) }}</option>

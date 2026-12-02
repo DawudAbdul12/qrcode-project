@@ -8,8 +8,9 @@ use App\Services\LabelCodeGenerator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LabelOrderController extends Controller
 {
@@ -161,7 +162,7 @@ class LabelOrderController extends Controller
     {
         $data = $request->validate([
             'company_id' => ['required', 'exists:companies,id'],
-            'batch_id' => ['nullable', 'exists:batches,id'],
+            'batch_id' => ['required', 'exists:batches,id'],
             'label_type' => ['required', Rule::in(['hologram', 'tamper-proof', 'security seal', 'combo'])],
             'label_size' => ['nullable', 'string', 'max:255'],
             'print_quantity' => ['required', 'integer', 'min:1'],
@@ -174,8 +175,10 @@ class LabelOrderController extends Controller
         if ($data['batch_id']) {
             $batch = Batch::query()->with('product')->find($data['batch_id']);
 
-            if ($batch?->product?->company_id) {
-                $data['company_id'] = $batch->product->company_id;
+            if ((int) $batch?->product?->company_id !== (int) $data['company_id']) {
+                throw ValidationException::withMessages([
+                    'batch_id' => 'The selected batch does not belong to the selected company.',
+                ]);
             }
         }
 

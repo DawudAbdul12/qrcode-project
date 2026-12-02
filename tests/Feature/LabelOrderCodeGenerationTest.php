@@ -37,7 +37,10 @@ class LabelOrderCodeGenerationTest extends TestCase
 
         $this->assertSame(4, $order->labelCodes()->count());
         $this->assertSame(4, LabelCode::query()->distinct('code')->count('code'));
-        $this->assertMatchesRegularExpression('/^[A-Z0-9]{11}$/', $order->labelCodes()->firstOrFail()->code);
+        $code = $order->labelCodes()->firstOrFail();
+
+        $this->assertMatchesRegularExpression('/^[A-Z0-9]{9}$/', $code->code);
+        $this->assertMatchesRegularExpression('/^[A-Z0-9]{3}-[A-Z0-9]{6}$/', $code->formattedCode());
     }
 
     public function test_label_order_update_syncs_ussd_codes_to_print_quantity(): void
@@ -78,6 +81,46 @@ class LabelOrderCodeGenerationTest extends TestCase
             ->assertRedirect(route('active8.page', 'label-orders'));
 
         $this->assertSame(3, $order->refresh()->labelCodes()->count());
+    }
+
+    public function test_label_order_rejects_a_batch_from_another_company(): void
+    {
+        $user = User::factory()->create();
+        [$selectedCompany] = $this->companyAndBatch();
+        [, $otherBatch] = $this->companyAndBatch('Other Company', 'other-company', 'OTHER-001');
+
+        $this->actingAs($user)
+            ->from(route('active8.page', 'label-orders'))
+            ->post(route('label-orders.store'), [
+                'company_id' => $selectedCompany->id,
+                'batch_id' => $otherBatch->id,
+                'label_type' => 'hologram',
+                'print_quantity' => 10,
+                'status' => 'pending',
+            ])
+            ->assertRedirect(route('active8.page', 'label-orders'))
+            ->assertSessionHasErrors([
+                'batch_id' => 'The selected batch does not belong to the selected company.',
+            ]);
+
+        $this->assertDatabaseCount('label_orders', 0);
+    }
+
+    public function test_label_order_requires_a_batch(): void
+    {
+        $user = User::factory()->create();
+        [$company] = $this->companyAndBatch();
+
+        $this->actingAs($user)
+            ->post(route('label-orders.store'), [
+                'company_id' => $company->id,
+                'label_type' => 'hologram',
+                'print_quantity' => 10,
+                'status' => 'pending',
+            ])
+            ->assertSessionHasErrors('batch_id');
+
+        $this->assertDatabaseCount('label_orders', 0);
     }
 
     public function test_label_order_codes_can_be_exported_for_printing_in_sequence(): void
@@ -336,11 +379,15 @@ class LabelOrderCodeGenerationTest extends TestCase
     /**
      * @return array{0: Company, 1: Batch}
      */
-    private function companyAndBatch(): array
+    private function companyAndBatch(
+        string $companyName = 'Akoma Naturals',
+        string $companySlug = 'akoma-naturals',
+        string $batchNumber = 'AK-SG-001',
+    ): array
     {
         $company = Company::query()->create([
-            'name' => 'Akoma Naturals',
-            'slug' => 'akoma-naturals',
+            'name' => $companyName,
+            'slug' => $companySlug,
             'status' => 'active',
         ]);
 
@@ -353,7 +400,7 @@ class LabelOrderCodeGenerationTest extends TestCase
 
         $batch = Batch::query()->create([
             'product_id' => $product->id,
-            'batch_number' => 'AK-SG-001',
+            'batch_number' => $batchNumber,
             'status' => 'printed',
         ]);
 

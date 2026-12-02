@@ -54,10 +54,19 @@
             padding: 20px 20px 16px;
             border-bottom: 1px solid var(--gray-100);
         }
-        .active8-logo { display: inline-flex; align-items: center; width: 124px; }
+        .active8-logo { display: inline-flex; align-items: center; width: 100px; }
         .active8-logo img { display: block; width: 100%; height: auto; }
-        .sidebar-icons { display: flex; align-items: center; gap: 10px; margin-left: auto; color: var(--gray-400); }
         .sidebar-nav { flex: 1; padding: 12px; overflow-y: auto; }
+        .nav-section + .nav-section { margin-top: 14px; }
+        .nav-section-label {
+            padding: 0 12px 6px;
+            color: var(--gray-400);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            line-height: 1.2;
+            text-transform: uppercase;
+        }
         .nav-item {
             width: 100%;
             min-height: 38px;
@@ -329,6 +338,16 @@
         .categories-layout .company-detail-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         .scan-logs-layout .company-detail-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
         .analytics-layout .company-detail-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .analytics-controls-card { border-color: #dbeafe; background: linear-gradient(145deg, #ffffff 0%, #f4f8ff 100%); }
+        .company-detail-card.analytics-kpi { position: relative; isolation: isolate; overflow: hidden; min-height: 126px; padding: 18px; border-radius: 16px; box-shadow: 0 14px 30px rgba(15, 23, 42, .07); }
+        .analytics-kpi::after { content: ""; position: absolute; z-index: -1; top: -34px; right: -28px; width: 104px; height: 104px; border-radius: 50%; background: currentColor; opacity: .07; }
+        .company-detail-card.analytics-kpi-scans { border-color: #bfdbfe; background: linear-gradient(145deg, #eff6ff, #dbeafe); color: #2563eb; }
+        .company-detail-card.analytics-kpi-genuine { border-color: #a7f3d0; background: linear-gradient(145deg, #ecfdf5, #d1fae5); color: #059669; }
+        .company-detail-card.analytics-kpi-flagged { border-color: #fecdd3; background: linear-gradient(145deg, #fff1f2, #ffe4e6); color: #e11d48; }
+        .company-detail-card.analytics-kpi-tokens { border-color: #ddd6fe; background: linear-gradient(145deg, #f5f3ff, #ede9fe); color: #7c3aed; }
+        .analytics-kpi .company-detail-label { color: currentColor; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; }
+        .analytics-kpi .company-detail-value { margin-top: 10px; color: #111827; font-size: 26px; font-weight: 900; letter-spacing: -.03em; }
+        .analytics-kpi .company-sub-name { color: #475569; font-weight: 700; }
         .company-detail-card { padding: 14px; border: 1px solid var(--gray-200); border-radius: var(--radius); background: var(--gray-50); box-shadow: 0 8px 20px rgba(17, 24, 39, .05); }
         .company-detail-label { color: var(--gray-500); font-size: 12px; font-weight: 600; }
         .company-detail-value { margin-top: 4px; color: var(--gray-900); font-size: 18px; font-weight: 700; }
@@ -482,6 +501,12 @@
         .delta-pill { display: inline-flex; align-items: center; min-height: 24px; padding: 4px 9px; border-radius: 999px; background: #ecfdf3; color: #067647; font-size: 12px; font-weight: 800; }
         .delta-pill.down { background: var(--red-light); color: var(--red); }
         .analytics-panel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 20px; }
+        .analytics-layout .chart-card { border-color: #dbeafe; background: linear-gradient(145deg, #ffffff, #f5f9ff); }
+        .analytics-layout .insight-card { border-color: #fde68a; background: linear-gradient(145deg, #fffbeb, #ffffff); }
+        .analytics-layout .analytics-panel-grid .mini-card { border-color: #dbeafe; background: linear-gradient(145deg, #eff6ff, #ffffff 72%); box-shadow: 0 12px 28px rgba(37, 99, 235, .07); }
+        .analytics-layout .analytics-panel-grid .mini-card:nth-child(2) { border-color: #bbf7d0; background: linear-gradient(145deg, #f0fdf4, #ffffff 72%); box-shadow: 0 12px 28px rgba(22, 163, 74, .07); }
+        .analytics-layout .analytics-panel-grid .mini-card:nth-child(3) { border-color: #ddd6fe; background: linear-gradient(145deg, #f5f3ff, #ffffff 72%); box-shadow: 0 12px 28px rgba(124, 58, 237, .07); }
+        .analytics-layout .suspicious-table-wrap { border-color: #fecdd3; background: linear-gradient(145deg, #ffffff, #fff7f8); }
         .analytics-list { display: grid; gap: 12px; }
         .analytics-list-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--gray-100); }
         .analytics-list-item:last-child { padding-bottom: 0; border-bottom: 0; }
@@ -800,7 +825,9 @@
         .smart-select-search:focus { border-color: var(--blue); }
         .smart-select-options { max-height: 220px; overflow-y: auto; padding: 4px; }
         .smart-option { width: 100%; display: block; padding: 9px 10px; border-radius: 7px; background: transparent; color: var(--gray-700); font-size: 13px; text-align: left; }
+        .smart-option[hidden] { display: none; }
         .smart-option:hover, .smart-option.active { background: var(--gray-50); color: var(--gray-900); }
+        .required-mark { color: var(--red); font-weight: 700; }
         .smart-empty { display: none; padding: 10px 12px 14px; color: var(--gray-400); font-size: 12px; }
         .smart-empty.active { display: block; }
         .form-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
@@ -1051,7 +1078,7 @@
                 background: rgba(255,255,255,.96);
                 backdrop-filter: blur(16px);
             }
-            .admin-mobile-bar .active8-logo { width: 108px; }
+            .admin-mobile-bar .active8-logo { width: 92px; }
             .admin-menu-button, .admin-menu-close { display: inline-flex; }
             .admin-menu-backdrop {
                 position: fixed;
@@ -1081,8 +1108,7 @@
             }
             .sidebar.is-open { transform: translateX(0); }
             .sidebar-logo { min-height: 66px; justify-content: space-between; padding: 14px 14px 12px 18px; }
-            .active8-logo { width: 108px; }
-            .sidebar-icons { display: none; }
+            .active8-logo { width: 92px; }
             .sidebar-nav { display: block; padding: 10px 12px 12px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
             .sidebar-nav .nav-item { width: 100%; min-width: 0; margin-bottom: 2px; padding: 10px 12px; white-space: normal; }
             .sidebar-footer { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-top: 1px solid var(--gray-100); }

@@ -109,17 +109,28 @@
         'url' => $company ? url('/verify/'.$company->slug) : url('/admin/dashboard'),
     ];
 
-    $navItems = [
-        ['key' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'activity'],
-        ['key' => 'companies', 'label' => 'Companies', 'icon' => 'users'],
-        ['key' => 'products', 'label' => 'Products', 'icon' => 'bag'],
-        ['key' => 'categories', 'label' => 'Categories', 'icon' => 'form'],
-        ['key' => 'batches', 'label' => 'Batches', 'icon' => 'form'],
-        ['key' => 'scan-analytics', 'label' => 'Scan Analytics', 'icon' => 'eye'],
-        ['key' => 'scan-logs', 'label' => 'Scan Logs', 'icon' => 'link'],
-        ['key' => 'audit-trail', 'label' => 'Audit Trail', 'icon' => 'activity'],
-        ['key' => 'label-orders', 'label' => 'Label Orders', 'icon' => 'qr'],
-        ['key' => 'label-codes', 'label' => 'USSD Codes', 'icon' => 'code'],
+    $navSections = [
+        'Overview' => [
+            ['key' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'activity'],
+        ],
+        'Registry' => [
+            ['key' => 'companies', 'label' => 'Companies', 'icon' => 'users'],
+            ['key' => 'categories', 'label' => 'Categories', 'icon' => 'form'],
+            ['key' => 'products', 'label' => 'Products', 'icon' => 'bag'],
+            ['key' => 'batches', 'label' => 'Batches', 'icon' => 'form'],
+        ],
+        'Verification' => [
+            ['key' => 'scan-analytics', 'label' => 'Scan Analytics', 'icon' => 'eye'],
+            ['key' => 'scan-logs', 'label' => 'Scan Logs', 'icon' => 'link'],
+        ],
+        'Codes & Fulfilment' => [
+            ['key' => 'label-orders', 'label' => 'Label Orders', 'icon' => 'qr'],
+            ['key' => 'label-codes', 'label' => 'USSD Codes', 'icon' => 'code'],
+        ],
+        'Administration' => [
+            ['key' => 'audit-trail', 'label' => 'Audit Trail', 'icon' => 'activity'],
+            ['key' => 'accounts', 'label' => 'Accounts', 'icon' => 'users'],
+        ],
     ];
 
     $editorTabs = [
@@ -240,10 +251,6 @@
     <aside class="sidebar" id="admin-sidebar" aria-label="Admin menu">
         <div class="sidebar-logo">
             <a class="active8-logo" href="{{ route('active8.page', 'dashboard') }}" aria-label="Go to admin dashboard"><img src="{{ asset('images/active8-logo.png') }}" alt="Active8"></a>
-            <div class="sidebar-icons">
-                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-                <svg width="15" height="15"><use href="#i-qr"></use></svg>
-            </div>
             <button class="admin-menu-close" type="button" aria-label="Close admin menu" data-admin-menu-close>
                 <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -251,11 +258,16 @@
             </button>
         </div>
         <nav class="sidebar-nav">
-            @foreach ($navItems as $item)
-                <a class="nav-item {{ $activePage === $item['key'] || ($activePage === 'company-profile' && $item['key'] === 'dashboard') ? 'active' : '' }}" href="{{ route('active8.page', $item['key']) }}" id="nav-{{ $item['key'] }}">
-                    <svg width="15" height="15"><use href="#i-{{ $item['icon'] }}"></use></svg>
-                    {{ $item['label'] }}
-                </a>
+            @foreach ($navSections as $section => $items)
+                <div class="nav-section">
+                    <div class="nav-section-label">{{ $section }}</div>
+                    @foreach ($items as $item)
+                        <a class="nav-item {{ $activePage === $item['key'] || ($activePage === 'company-profile' && $item['key'] === 'dashboard') ? 'active' : '' }}" href="{{ route('active8.page', $item['key']) }}" id="nav-{{ $item['key'] }}">
+                            <svg width="15" height="15"><use href="#i-{{ $item['icon'] }}"></use></svg>
+                            {{ $item['label'] }}
+                        </a>
+                    @endforeach
+                </div>
             @endforeach
         </nav>
         <div class="sidebar-footer">
@@ -266,10 +278,6 @@
                     Sign out
                 </button>
             </form>
-            <a class="btn-refer {{ $activePage === 'accounts' ? 'active' : '' }}" href="{{ route('active8.page', 'accounts') }}">
-                <svg width="13" height="13"><use href="#i-users"></use></svg>
-                Accounts
-            </a>
             <div class="user-row">
                 <div class="user-avatar-sm">{{ $profile['initials'] }}</div>
                 <a class="user-name-sm" href="{{ route('active8.page', 'account') }}" style="color:inherit;text-decoration:none">{{ $profile['name'] }}</a>

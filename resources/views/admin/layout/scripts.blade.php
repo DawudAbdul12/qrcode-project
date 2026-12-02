@@ -1582,6 +1582,11 @@
         const renderLabelPreview = (preview, type) => {
             if (!preview) return;
 
+            if (!type) {
+                preview.innerHTML = '<div class="role-preview-title">Select a label type to see its recommended use.</div>';
+                return;
+            }
+
             const points = labelPreviewContent[type] ?? labelPreviewContent.hologram;
             preview.innerHTML = `
                 <div class="role-preview-title">${type.charAt(0).toUpperCase() + type.slice(1)} label fit</div>
@@ -1977,26 +1982,37 @@
 
             const chooseCompany = (option) => {
                 companyInput.value = option.dataset.value ?? '';
-                const generalBatch = batchSelect.querySelector('[data-smart-option][data-value=""]');
-
-                if (generalBatch) {
-                    batchSelect.querySelectorAll('[data-smart-option]').forEach((item) => item.classList.remove('active'));
-                    generalBatch.classList.add('active');
-                    batchSelect.querySelector('[data-smart-label]').textContent = generalBatch.textContent.trim();
-                    chooseBatch(generalBatch);
-                }
-
                 batchSelect.querySelector('[data-smart-search]').value = '';
                 renderBatchOptions?.();
+
+                batchSelect.querySelectorAll('[data-smart-option]').forEach((item) => item.classList.remove('active'));
+                batchSelect.querySelector('[data-smart-label]').textContent = 'Select batch';
+                batchInput.value = '';
             };
 
             setupSmartSelect(companySelect, chooseCompany);
             renderBatchOptions = setupSmartSelect(
                 batchSelect,
                 chooseBatch,
-                (option) => option.dataset.companyId === 'all' || option.dataset.companyId === companyInput.value,
+                (option) => option.dataset.companyId === companyInput.value,
             );
             renderBatchOptions?.();
+
+            form.addEventListener('submit', (event) => {
+                if (!companyInput.value) {
+                    event.preventDefault();
+                    companySelect.classList.add('open');
+                    companySelect.querySelector('[data-smart-search]')?.focus();
+                    return;
+                }
+
+                if (!batchInput.value) {
+                    event.preventDefault();
+                    batchSelect.classList.add('open');
+                    batchSelect.querySelector('[data-smart-search]')?.focus();
+                    renderBatchOptions?.();
+                }
+            });
         };
 
         document.querySelectorAll('#order-drawer .drawer-user-form').forEach(initializeOrderSmartSelects);

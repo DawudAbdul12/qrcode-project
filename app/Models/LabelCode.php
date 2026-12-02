@@ -55,6 +55,10 @@ class LabelCode extends Model
     {
         $code = strtoupper($this->code);
 
+        if (strlen($code) === 9) {
+            return substr($code, 0, 3).'-'.substr($code, 3);
+        }
+
         return substr($code, 0, 3).'-'.substr($code, 3, 4).'-'.substr($code, 7);
     }
 }
