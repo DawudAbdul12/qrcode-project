@@ -137,7 +137,11 @@ class VerifyQrCodeTest extends TestCase
             ['scanLog' => $scanLog],
         );
 
-        $this->postJson($url, ['status' => 'denied'])
+        $this->postJson($url, [
+            'status' => 'denied',
+            'error_code' => 1,
+            'error_message' => 'User denied Geolocation',
+        ])
             ->assertOk()
             ->assertJson(['captured' => false]);
 
@@ -147,5 +151,7 @@ class VerifyQrCodeTest extends TestCase
         $this->assertNull($scanLog->latitude);
         $this->assertSame('edge_headers', $scanLog->metadata['geo_source']);
         $this->assertSame('denied', $scanLog->metadata['browser_location_status']);
+        $this->assertSame(1, $scanLog->metadata['browser_location_error_code']);
+        $this->assertSame('User denied Geolocation', $scanLog->metadata['browser_location_error']);
     }
 }

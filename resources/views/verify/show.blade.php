@@ -128,6 +128,9 @@
         .verification p, .copy { margin: 0; color: #475467; font-size: 14px; line-height: 1.6; }
         .batch-context { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 15px; padding: 0 2px; color: var(--muted); font-size: 12px; }
         .batch-context strong { color: var(--secondary); }
+        .location-capture { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #f8fafc; color: var(--muted); font-size: 12px; }
+        .location-capture[hidden] { display: none; }
+        .location-retry { flex-shrink: 0; border: 0; border-radius: 8px; padding: 7px 10px; background: var(--primary); color: #fff; cursor: pointer; font: inherit; font-weight: 800; }
         .verified-at { margin-top: 7px; color: var(--muted); font-size: 11px; }
         .profile-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 15px; }
         .share-button { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; padding: 8px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--secondary); font-size: 11px; font-weight: 900; cursor: pointer; }
@@ -260,6 +263,10 @@
                 <div class="batch-context">
                     <span>Batch <strong>{{ $batch?->batch_number ?? 'Not available' }}</strong></span>
                     @if ($batch?->expiry_date)<span>Expires <strong>{{ $batch->expiry_date->format('M j, Y') }}</strong></span>@endif
+                </div>
+                <div class="location-capture" data-location-capture hidden>
+                    <span data-location-message>Requesting scanner location…</span>
+                    <button class="location-retry" type="button" data-location-retry hidden>Retry</button>
                 </div>
                 <div class="profile-tools">
                     <div>
@@ -436,6 +443,15 @@
     <script>
         const scanLocationUrl = @json($scanLocationUrl);
         const csrfToken = @json(csrf_token());
+        const locationCapture = document.querySelector('[data-location-capture]');
+        const locationMessage = document.querySelector('[data-location-message]');
+        const locationRetry = document.querySelector('[data-location-retry]');
+
+        const showLocationState = (message, canRetry = false) => {
+            if (locationCapture) locationCapture.hidden = false;
+            if (locationMessage) locationMessage.textContent = message;
+            if (locationRetry) locationRetry.hidden = !canRetry;
+        };
 
         const saveScanLocation = async (payload) => {
             if (!scanLocationUrl) return;
@@ -456,24 +472,80 @@
             }
         };
 
-        if (!navigator.geolocation) {
-            saveScanLocation({ status: 'unavailable' });
-        } else {
+        const locationFailureStatus = (error) => {
+            if (error.code === error.PERMISSION_DENIED) return 'denied';
+            if (error.code === error.TIMEOUT) return 'timeout';
+            return 'error';
+        };
+
+        const handleFinalLocationError = (error) => {
+            const status = locationFailureStatus(error);
+            const message = status === 'denied'
+                ? 'Location permission was denied. Allow location access in your browser and retry.'
+                : (status === 'timeout'
+                    ? 'Location request timed out. Check Location Services and retry.'
+                    : 'Location is unavailable. Turn on device Location Services and retry.');
+
+            showLocationState(message, true);
+            saveScanLocation({
+                status,
+                error_code: error.code,
+                error_message: error.message || message,
+            });
+        };
+
+        const requestScanLocation = () => {
+            showLocationState('Requesting scanner location…');
+
+            if (!window.isSecureContext) {
+                showLocationState('Location requires a secure HTTPS page.', false);
+                saveScanLocation({ status: 'unavailable', error_message: 'Insecure browser context' });
+                return;
+            }
+
+            if (!navigator.geolocation) {
+                showLocationState('This browser does not support location capture.', false);
+                saveScanLocation({ status: 'unavailable', error_message: 'Geolocation API unavailable' });
+                return;
+            }
+
             navigator.geolocation.getCurrentPosition(
-                (position) => saveScanLocation({
-                    status: 'granted',
-                    latitude: position.coords.latitude,
-                    longitude: position.coords.longitude,
-                    accuracy: position.coords.accuracy,
-                }),
-                (error) => saveScanLocation({
-                    status: error.code === error.PERMISSION_DENIED
-                        ? 'denied'
-                        : (error.code === error.TIMEOUT ? 'timeout' : 'error'),
-                }),
+                (position) => {
+                    showLocationState('Scanner location captured.');
+                    saveScanLocation({
+                        status: 'granted',
+                        latitude: position.coords.latitude,
+                        longitude: position.coords.longitude,
+                        accuracy: position.coords.accuracy,
+                    });
+                },
+                (error) => {
+                    if (error.code === error.PERMISSION_DENIED) {
+                        handleFinalLocationError(error);
+                        return;
+                    }
+
+                    showLocationState('GPS unavailable; trying network location…');
+                    navigator.geolocation.getCurrentPosition(
+                        (position) => {
+                            showLocationState('Scanner location captured.');
+                            saveScanLocation({
+                                status: 'granted',
+                                latitude: position.coords.latitude,
+                                longitude: position.coords.longitude,
+                                accuracy: position.coords.accuracy,
+                            });
+                        },
+                        handleFinalLocationError,
+                        { enableHighAccuracy: false, timeout: 20000, maximumAge: 300000 },
+                    );
+                },
                 { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
             );
-        }
+        };
+
+        locationRetry?.addEventListener('click', requestScanLocation);
+        requestScanLocation();
 
         const shareButton = document.querySelector('[data-share-page]');
         const shareStatus = document.querySelector('[data-share-status]');

@@ -52,11 +52,16 @@ class VerifyController extends Controller
             'latitude' => ['nullable', 'required_if:status,granted', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'required_if:status,granted', 'numeric', 'between:-180,180'],
             'accuracy' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
+            'error_code' => ['nullable', 'integer', 'between:0,3'],
+            'error_message' => ['nullable', 'string', 'max:255'],
         ]);
 
         $granted = $data['status'] === 'granted';
         $metadata = $scanLog->metadata ?? [];
         $metadata['browser_location_status'] = $data['status'];
+        $metadata['browser_location_error_code'] = $data['error_code'] ?? null;
+        $metadata['browser_location_error'] = $data['error_message'] ?? null;
+        $metadata['browser_location_attempted_at'] = now()->toIso8601String();
 
         if ($granted) {
             $metadata['geo_source'] = 'browser_geolocation';

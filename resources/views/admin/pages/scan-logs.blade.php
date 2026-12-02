@@ -193,6 +193,9 @@
                                     <div class="activity-meta-row"><span>Location</span><strong>@if($scan->mapsUrl())<a href="{{ $scan->mapsUrl() }}" target="_blank" rel="noopener noreferrer">{{ $scan->locationLabel() }}</a>@else{{ $scan->locationLabel() }}@endif</strong></div>
                                     <div class="activity-meta-row"><span>GPS accuracy</span><strong>{{ $scan->location_accuracy !== null ? number_format((float) $scan->location_accuracy).' m' : 'Not captured' }}</strong></div>
                                     <div class="activity-meta-row"><span>Location permission</span><strong>{{ Str::headline($scan->location_status ?? 'not requested') }}</strong></div>
+                                    @if (! empty($scan->metadata['browser_location_error']))
+                                        <div class="activity-meta-row"><span>Location error</span><strong>{{ $scan->metadata['browser_location_error'] }}</strong></div>
+                                    @endif
                                     <div class="activity-meta-row"><span>Scan count</span><strong>{{ number_format($scan->metadata['scan_count'] ?? 1) }}</strong></div>
                                     <div class="activity-meta-row"><span>Same IP repeats</span><strong>{{ number_format($scan->metadata['same_ip_scan_count'] ?? 0) }}</strong></div>
                                     <div class="activity-meta-row"><span>Same device hints</span><strong>{{ number_format($scan->metadata['same_fingerprint_scan_count'] ?? 0) }}</strong></div>
