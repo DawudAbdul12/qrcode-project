@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Batch;
 use App\Models\Company;
-use App\Models\ActivityLog;
 use App\Models\LabelCode;
 use App\Models\LabelOrder;
 use App\Models\Product;
@@ -23,6 +23,7 @@ use Illuminate\View\View;
 class CompanyDashboardController extends Controller
 {
     private const PER_PAGE_OPTIONS = [15, 25, 50, 100];
+
     private const FLAGGED_STATUSES = ['invalid', 'suspicious', 'revoked', 'expired', 'recalled'];
 
     public function index(Request $request): View
@@ -407,7 +408,7 @@ class CompanyDashboardController extends Controller
                         $scanLog->token_scanned ?? 'No token',
                         $productName,
                         strtoupper($scanLog->device_type ?? 'web'),
-                        collect([$scanLog->city, $scanLog->country])->filter()->join(', ') ?: 'Unknown',
+                        $scanLog->locationLabel(),
                         $scanLog->status_result,
                     ],
                 ];
@@ -855,7 +856,9 @@ class CompanyDashboardController extends Controller
             'Product' => $productName,
             'Status' => ucfirst($scanLog->status_result),
             'Channel' => strtoupper($scanLog->device_type ?? 'web'),
-            'Location' => collect([$scanLog->city, $scanLog->country])->filter()->join(', ') ?: 'Unknown',
+            'Location' => $scanLog->locationLabel(),
+            'GPS Accuracy' => $scanLog->location_accuracy !== null ? number_format((float) $scanLog->location_accuracy).' m' : 'Not captured',
+            'Location Permission' => str($scanLog->location_status ?? 'not requested')->headline()->toString(),
             'Checked At' => $scanLog->scanned_at?->format('M j, Y g:i A') ?? 'Not recorded',
             'IP Address' => $scanLog->ip_address ?? 'Not recorded',
         ];
@@ -1061,7 +1064,7 @@ class CompanyDashboardController extends Controller
                         $scan->token_scanned,
                         $scan->qrCode?->batch?->product?->name ?? $scan->labelCode?->batch?->product?->name ?? 'Unknown product',
                         strtoupper($scan->device_type ?? 'web'),
-                        collect([$scan->city, $scan->country])->filter()->join(', '),
+                        $scan->locationLabel(),
                         $scan->status_result,
                         $scan->scanned_at?->toDateTimeString(),
                     ])

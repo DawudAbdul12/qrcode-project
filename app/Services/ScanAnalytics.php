@@ -441,7 +441,7 @@ class ScanAnalytics
     private function topLocations(Collection $logs): Collection
     {
         return $logs
-            ->groupBy(fn (ScanLog $scan) => collect([$scan->city, $scan->country])->filter()->implode(', ') ?: 'Unknown location')
+            ->groupBy(fn (ScanLog $scan) => $scan->locationLabel())
             ->map(fn (Collection $items, string $location) => [
                 'label' => $location,
                 'sub' => $items->whereIn('status_result', ['invalid', 'suspicious', 'revoked', 'expired', 'recalled'])->count().' flagged',
@@ -478,7 +478,7 @@ class ScanAnalytics
                 'batch' => $scan->qrCode?->batch?->batch_number ?? 'Unknown batch',
                 'product' => $scan->qrCode?->batch?->product?->name ?? 'Unknown product',
                 'token' => $scan->token_scanned ?? 'No token',
-                'location' => collect([$scan->city, $scan->country])->filter()->implode(', ') ?: 'Unknown location',
+                'location' => $scan->locationLabel(),
                 'device' => ucfirst($scan->device_type ?? 'unknown'),
                 'time' => $scan->scanned_at?->diffForHumans() ?? 'Unknown time',
             ])

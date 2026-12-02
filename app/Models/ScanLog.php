@@ -20,6 +20,11 @@ class ScanLog extends Model
         'user_agent',
         'country',
         'city',
+        'latitude',
+        'longitude',
+        'location_accuracy',
+        'location_status',
+        'location_captured_at',
         'device_type',
         'browser',
         'metadata',
@@ -29,8 +34,34 @@ class ScanLog extends Model
     {
         return [
             'scanned_at' => 'datetime',
+            'latitude' => 'decimal:7',
+            'longitude' => 'decimal:7',
+            'location_accuracy' => 'decimal:2',
+            'location_captured_at' => 'datetime',
             'metadata' => 'array',
         ];
+    }
+
+    public function locationLabel(): string
+    {
+        $place = collect([$this->city, $this->country])->filter()->implode(', ');
+
+        if ($this->latitude !== null && $this->longitude !== null) {
+            $coordinates = number_format((float) $this->latitude, 5).', '.number_format((float) $this->longitude, 5);
+
+            return $place !== '' ? $place.' · '.$coordinates : $coordinates;
+        }
+
+        return $place !== '' ? $place : 'Unknown location';
+    }
+
+    public function mapsUrl(): ?string
+    {
+        if ($this->latitude === null || $this->longitude === null) {
+            return null;
+        }
+
+        return 'https://www.google.com/maps?q='.rawurlencode($this->latitude.','.$this->longitude);
     }
 
     public function qrCode(): BelongsTo

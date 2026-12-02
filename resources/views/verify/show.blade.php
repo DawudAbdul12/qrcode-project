@@ -434,6 +434,47 @@
         </div>
     </div>
     <script>
+        const scanLocationUrl = @json($scanLocationUrl);
+        const csrfToken = @json(csrf_token());
+
+        const saveScanLocation = async (payload) => {
+            if (!scanLocationUrl) return;
+
+            try {
+                await fetch(scanLocationUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify(payload),
+                });
+            } catch (error) {
+                // Verification must continue even when location reporting is unavailable.
+            }
+        };
+
+        if (!navigator.geolocation) {
+            saveScanLocation({ status: 'unavailable' });
+        } else {
+            navigator.geolocation.getCurrentPosition(
+                (position) => saveScanLocation({
+                    status: 'granted',
+                    latitude: position.coords.latitude,
+                    longitude: position.coords.longitude,
+                    accuracy: position.coords.accuracy,
+                }),
+                (error) => saveScanLocation({
+                    status: error.code === error.PERMISSION_DENIED
+                        ? 'denied'
+                        : (error.code === error.TIMEOUT ? 'timeout' : 'error'),
+                }),
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+            );
+        }
+
         const shareButton = document.querySelector('[data-share-page]');
         const shareStatus = document.querySelector('[data-share-status]');
         shareButton?.addEventListener('click', async () => {

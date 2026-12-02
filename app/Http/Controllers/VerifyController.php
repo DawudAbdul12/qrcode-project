@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\QrCode;
+use App\Models\ScanLog;
 use App\Services\ScanLogger;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
 
 class VerifyController extends Controller
@@ -23,9 +26,9 @@ class VerifyController extends Controller
         $shouldLogScan = $request->isMethod('GET');
         $scanCount = $existingScans + ($shouldLogScan ? 1 : 0);
 
-        if ($shouldLogScan) {
-            $scanLogger->log($request, $trackedToken, $qrCode, $status);
-        }
+        $scanLog = $shouldLogScan
+            ? $scanLogger->log($request, $trackedToken, $qrCode, $status)
+            : null;
 
         return view('verify.show', [
             'token' => $trackedToken,
@@ -36,7 +39,39 @@ class VerifyController extends Controller
             'profile' => $qrCode?->batch?->product?->company?->profile,
             'status' => $status,
             'scanCount' => $scanCount,
+            'scanLocationUrl' => $scanLog
+                ? URL::temporarySignedRoute('verify.location', now()->addMinutes(15), ['scanLog' => $scanLog])
+                : null,
         ]);
+    }
+
+    public function location(Request $request, ScanLog $scanLog): JsonResponse
+    {
+        $data = $request->validate([
+            'status' => ['required', 'string', 'in:granted,denied,unavailable,timeout,error'],
+            'latitude' => ['nullable', 'required_if:status,granted', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'required_if:status,granted', 'numeric', 'between:-180,180'],
+            'accuracy' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
+        ]);
+
+        $granted = $data['status'] === 'granted';
+        $metadata = $scanLog->metadata ?? [];
+        $metadata['browser_location_status'] = $data['status'];
+
+        if ($granted) {
+            $metadata['geo_source'] = 'browser_geolocation';
+        }
+
+        $scanLog->update([
+            'latitude' => $granted ? $data['latitude'] : null,
+            'longitude' => $granted ? $data['longitude'] : null,
+            'location_accuracy' => $granted ? ($data['accuracy'] ?? null) : null,
+            'location_status' => $data['status'],
+            'location_captured_at' => $granted ? now() : null,
+            'metadata' => $metadata,
+        ]);
+
+        return response()->json(['captured' => $granted]);
     }
 
     private function resolveStatus(?QrCode $qrCode): string
